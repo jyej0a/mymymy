@@ -102,6 +102,13 @@ export class PoizonApiClient {
       ...body,
     };
 
+    // 디버깅: 요청 정보 로깅
+    console.group('🌐 Poizon API 요청');
+    console.log('URL:', url);
+    console.log('Method:', method);
+    console.log('Body:', requestBody);
+    console.log('Timestamp:', new Date().toISOString());
+
     let lastError: Error | null = null;
 
     // 재시도 로직
@@ -119,26 +126,64 @@ export class PoizonApiClient {
           body: method === "POST" ? JSON.stringify(requestBody) : undefined,
         });
 
+        // 응답 상태 확인
+        console.log('응답 상태:', response.status, response.statusText);
+        console.log('응답 헤더:', Object.fromEntries(response.headers.entries()));
+
+        // 응답 Content-Type 확인
+        const contentType = response.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+          // HTML이나 다른 형식이 반환된 경우
+          const text = await response.text();
+          console.error('❌ Poizon API 응답이 JSON이 아닙니다:', {
+            status: response.status,
+            statusText: response.statusText,
+            contentType,
+            url,
+            responsePreview: text.substring(0, 200),
+          });
+          console.groupEnd();
+          
+          throw new PoizonApiError(
+            response.status || 500,
+            `서버가 JSON 대신 ${contentType || '알 수 없는 형식'}을 반환했습니다. API 엔드포인트(${endpoint})와 인증 설정을 확인해주세요.`,
+            { 
+              responseText: text.substring(0, 500),
+              url,
+              endpoint,
+              status: response.status,
+            }
+          );
+        }
+
         // 응답 파싱
         const result: PoizonApiResponse<T> = await response.json();
+        console.log('✅ 응답 파싱 성공:', result);
 
         // 에러 처리
         if (!result.success || result.code !== 200) {
+          console.error('❌ API 응답 에러:', result);
+          console.groupEnd();
           throw new PoizonApiError(
             result.code,
             result.message || "API request failed"
           );
         }
 
+        console.log('✅ API 요청 성공');
+        console.groupEnd();
         return result.data;
       } catch (error) {
         lastError = error instanceof Error ? error : new Error(String(error));
+        
+        console.error(`❌ API 요청 실패 (시도 ${attempt + 1}/${retryCount + 1}):`, error);
 
         // Rate Limit 에러인 경우 재시도하지 않음
         if (
           error instanceof PoizonApiError &&
           (error.code === 429 || error.message.includes("rate limit"))
         ) {
+          console.groupEnd();
           throw error;
         }
 
@@ -146,10 +191,12 @@ export class PoizonApiClient {
         if (attempt < retryCount && retry) {
           // 지수 백오프: 1초, 2초, 4초
           const delay = Math.pow(2, attempt) * 1000;
+          console.log(`⏳ ${delay}ms 후 재시도...`);
           await new Promise((resolve) => setTimeout(resolve, delay));
           continue;
         }
 
+        console.groupEnd();
         throw error;
       }
     }

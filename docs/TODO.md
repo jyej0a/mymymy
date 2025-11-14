@@ -93,139 +93,197 @@
 
 ---
 
-### Week 2: 핵심 기능 개발
+### Week 2: Poizon API 연동 및 검증 (우선순위)
 
 #### 2.1 메인 화면 UI 구현
-- [ ] `app/page.tsx` - 메인 페이지 레이아웃
-- [ ] 검색바 컴포넌트
-  - [ ] `components/search-bar.tsx` - 품번/브랜드명 검색 입력
-  - [ ] Enter 키 지원
-  - [ ] 검색 버튼
-- [ ] 필터 컴포넌트
-  - [ ] `components/filters.tsx` - 브랜드 필터, 가격대 필터
-- [ ] 포이즌 상품 테이블 컴포넌트
-  - [ ] `components/poizon-product-table.tsx`
-  - [ ] 체크박스 선택 기능
-  - [ ] 이미지 썸네일 (60x60px)
-  - [ ] 정렬 기능 (가격, 판매량)
-  - [ ] 페이지네이션 (20개/페이지)
-  - [ ] 전체 선택/해제 기능
-- [ ] 네이버 최저가 패널 컴포넌트
-  - [ ] `components/naver-price-panel.tsx`
-  - [ ] 가격 비교 카드
-  - [ ] 마진율 표시 (색상 코딩)
-  - [ ] 판매처 Top 5 리스트
-- [ ] 로딩 상태 UI
-  - [ ] 스켈레톤 UI 컴포넌트
-  - [ ] 로딩 스피너
+- [x] `app/page.tsx` - 메인 페이지 레이아웃
+- [x] 검색바 컴포넌트
+  - [x] `components/search-bar.tsx` - 품번/브랜드명 검색 입력
+  - [x] Enter 키 지원
+  - [x] 검색 버튼
+- [x] 필터 컴포넌트
+  - [x] `components/filters.tsx` - 브랜드 필터, 가격대 필터
+- [x] 포이즌 상품 테이블 컴포넌트
+  - [x] `components/poizon-product-table.tsx`
+  - [x] 체크박스 선택 기능
+  - [x] 이미지 썸네일 (60x60px)
+  - [x] 정렬 기능 (가격, 판매량)
+  - [x] 페이지네이션 (20개/페이지)
+  - [x] 전체 선택/해제 기능
+- [x] 네이버 최저가 패널 컴포넌트
+  - [x] `components/naver-price-panel.tsx`
+  - [x] 가격 비교 카드
+  - [x] 마진율 표시 (색상 코딩)
+  - [x] 판매처 Top 5 리스트
+- [x] 로딩 상태 UI
+  - [x] 스켈레톤 UI 컴포넌트
+  - [x] 로딩 스피너
 
 #### 2.2 Poizon API 연동
-- [ ] 상품 검색 Server Action
-  - [ ] `actions/poizon/search-products.ts`
-  - [ ] 품번(articleNumber)으로 검색
-  - [ ] 브랜드명으로 검색 (브랜드 ID → SPU → SKU 순서)
-  - [ ] 응답 데이터 타입 정의
-- [ ] 최저가 추천 Server Action
-  - [ ] `actions/poizon/get-listing-recommendations.ts`
-  - [ ] Listing Recommendations API 호출
-  - [ ] globalMinPrice, localMinPrice 등 파싱
-- [ ] 상품 상세 조회 Server Action
-  - [ ] `actions/poizon/get-product-detail.ts`
-  - [ ] globalSkuId로 상세 정보 조회
-- [ ] 에러 핸들링
-  - [ ] API 에러 타입 정의
-  - [ ] 에러 메시지 표시 UI
+- [x] 상품 검색 Server Action
+  - [x] `actions/poizon/search-products.ts`
+  - [x] 품번(articleNumber)으로 검색
+  - [x] 브랜드명으로 검색 (브랜드 ID → SPU → SKU 순서)
+  - [x] 응답 데이터 타입 정의
+- [x] 최저가 추천 Server Action
+  - [x] `actions/poizon/get-listing-recommendations.ts`
+  - [x] Listing Recommendations API 호출
+  - [x] globalMinPrice, localMinPrice 등 파싱
+- [x] 상품 상세 조회 Server Action
+  - [x] `actions/poizon/get-product-detail.ts`
+  - [x] globalSkuId로 상세 정보 조회
+- [x] 에러 핸들링
+  - [x] API 에러 타입 정의
+  - [ ] 에러 메시지 표시 UI (Week 4에서 구현 예정)
 
-#### 2.3 Naver Shopping API 연동
+#### 2.3 Poizon 데이터 검증
+- [ ] 실제 API 호출 테스트
+  - [ ] 품번으로 SKU/SPU 정보 조회 API 테스트
+    - [ ] `/dop/api/v1/pop/api/v1/intl-commodity/intl/sku/sku-basic-info/by-article-number` 엔드포인트 테스트
+    - [ ] 필수 파라미터: `articleNumber`, `region` 검증
+    - [ ] 선택 파라미터: `sellerStatusEnable`, `buyStatusEnable`, `language`, `sellerId` 테스트
+    - [ ] 응답 구조 확인: `spuInfo`, `skuInfoList`, `regionSalePvInfoList` 파싱
+  - [ ] 브랜드 ID로 SPU 정보 조회 API 테스트
+    - [ ] `/dop/api/v1/pop/api/v1/intl-commodity/intl/spu/spu-basic-info/by-brandId` 엔드포인트 테스트
+    - [ ] 필수 파라미터: `brandIdList` (최대 20개), `pageNum` 검증
+    - [ ] 선택 파라미터: `region`, `language`, `pageSize` (최대 100), `sellerId` 테스트
+    - [ ] 페이지네이션 동작 확인 (`pageNum`, `pageSize`, `total`, `pages`)
+  - [ ] 브랜드 ID로 브랜드 정보 조회 API 테스트
+    - [ ] `/dop/api/v1/pop/api/v1/intl-commodity/intl/brand/query/by-id` 엔드포인트 테스트
+    - [ ] 필수 파라미터: `brandIds` (최대 50개) 검증
+    - [ ] 선택 파라미터: `language` 테스트
+    - [ ] 브랜드명 → 브랜드 ID 변환 로직 검증
+  - [ ] 최저가 추천 API 테스트
+    - [ ] Listing Recommendations API 호출 테스트
+    - [ ] globalMinPrice, localMinPrice 등 파싱 확인
+  - [ ] 상품 상세 조회 API 테스트
+    - [ ] globalSkuId로 상세 정보 조회 테스트
+- [ ] 응답 데이터 구조 확인
+  - [x] API 응답 데이터 구조 문서화 (`docs/poizon-api-brand-search.md` 완료)
+  - [ ] 타입 정의 검증 및 수정
+    - [ ] `types/poizon.ts`의 PoizonProduct 타입과 실제 API 응답 구조 비교
+    - [ ] `spuInfo`, `skuInfoList`, `regionSalePvInfoList` 타입 정의 추가
+    - [ ] 사이즈 정보 (`sizeInfos`) 타입 정의 추가
+    - [ ] 컬러 정보 타입 정의 추가
+- [ ] 사이즈 및 컬러 정보 추출 로직 검증
+  - [ ] `regionSalePvInfoList`에서 컬러 정보 추출 (level === 1, name === "Color")
+  - [ ] `regionSalePvInfoList`에서 사이즈 정보 추출 (level === 2, name.includes("Size"))
+  - [ ] `sizeInfos` 배열 파싱 (US, EU, UK, CHN 등 다양한 사이즈 키/값)
+  - [ ] 사이즈/컬러 정보가 없는 경우 처리 확인
+- [ ] UI에 데이터 표시 테스트
+  - [ ] 검색 결과 테이블에 데이터 표시 확인
+    - [ ] 품번(`articleNumber`) 표시 확인
+    - [ ] 상품명(`title`) 표시 확인
+    - [ ] 브랜드명(`brandName`) 표시 확인
+    - [ ] 카테고리명(`categoryName`) 표시 확인
+    - [ ] 사이즈/컬러 정보 표시 확인
+  - [ ] 이미지 로딩 확인
+    - [ ] `logoUrl` 이미지 표시 확인
+    - [ ] 이미지 로드 실패 시 fallback 처리 확인
+  - [ ] 페이지네이션 동작 확인
+    - [ ] `pageNum`, `pageSize` 파라미터 전달 확인
+    - [ ] `total`, `pages` 정보를 이용한 페이지네이션 UI 동작 확인
+    - [ ] 최대 100개 제한 (`pageSize`) 확인
+- [ ] 데이터 변환 로직 검증
+  - [ ] API 응답 → PoizonProduct 변환 로직 테스트
+    - [ ] `spuInfo.articleNumber` → `sku` 매핑 확인
+    - [ ] `spuInfo.title` → `productName` 매핑 확인
+    - [ ] `spuInfo.brandName` → `brand` 매핑 확인
+    - [ ] `spuInfo.categoryName` → `category` 매핑 확인
+    - [ ] `skuInfo.logoUrl` → `imageUrl` 매핑 확인
+    - [ ] `skuInfo.globalSkuId` → `globalSkuId` 매핑 확인
+    - [ ] 사이즈/컬러 정보 변환 로직 확인
+  - [ ] 에러 케이스 처리 확인
+    - [ ] 빈 응답 배열 처리
+    - [ ] `skuInfoList`가 비어있는 경우 처리
+    - [ ] 필수 필드 누락 시 처리
+    - [ ] API 에러 응답 처리 (code !== 200)
+
+#### 2.4 환율 API 연동 (Poizon 가격 변환용)
+- [ ] 환율 조회 Server Action
+  - [ ] `actions/exchange-rate/get-rate.ts`
+  - [ ] CNY → KRW 환율 조회
+  - [ ] 캐싱 (5분 간격)
+
+---
+
+### Week 3: 네이버 연동 및 입찰 기능
+
+#### 3.1 네이버 쇼핑 API 연동 (Poizon 데이터 검증 완료 후)
 - [ ] 네이버 쇼핑 검색 Server Action
   - [ ] `actions/naver/search-products.ts`
   - [ ] 품번으로 자동 검색
   - [ ] 최저가 Top 5 추출
   - [ ] 판매처 정보 파싱
 - [ ] 에러 핸들링
+  - [ ] 네이버 API 에러 타입 정의
+  - [ ] 에러 메시지 처리
 
-#### 2.4 환율 API 연동
-- [ ] 환율 조회 Server Action
-  - [ ] `actions/exchange-rate/get-rate.ts`
-  - [ ] CNY → KRW 환율 조회
-  - [ ] 캐싱 (5분 간격)
+#### 3.2 가격 비교 로직 통합
+- [x] 가격 비교 계산 함수
+  - [x] `lib/utils/price-comparison.ts`
+  - [x] 포이즌 가격 (CNY) → KRW 변환
+  - [x] 마진 계산 (profitMargin, profitRate)
+  - [x] 마진율에 따른 추천 여부 판단
+- [x] 가격 비교 결과 타입 정의
+- [x] 가격 비교 결과 표시 컴포넌트
+- [ ] Poizon 가격 vs 네이버 최저가 비교 통합
+  - [ ] 실시간 가격 비교 로직 구현
+  - [ ] 마진율 계산 및 표시
+  - [ ] 가격 비교 대시보드 완성
 
-#### 2.5 가격 비교 로직 구현
-- [ ] 가격 비교 계산 함수
-  - [ ] `lib/utils/price-comparison.ts`
-  - [ ] 포이즌 가격 (CNY) → KRW 변환
-  - [ ] 마진 계산 (profitMargin, profitRate)
-  - [ ] 마진율에 따른 추천 여부 판단
-- [ ] 가격 비교 결과 타입 정의
-- [ ] 가격 비교 결과 표시 컴포넌트
-
-#### 2.6 데이터 캐싱 구현
-- [ ] 검색 결과 캐싱 (5분)
-  - [ ] Next.js 캐싱 또는 메모리 캐시
-- [ ] 환율 캐싱 (5분)
-- [ ] Rate Limit 관리
-  - [ ] 요청 큐잉 로직
-  - [ ] Rate Limit 초과 시 대기 처리
-
----
-
-### Week 3: 입찰 기능 개발
-
-#### 3.1 입찰 제출 기능
-- [ ] 입찰 폼 컴포넌트
-  - [ ] `components/bidding-form.tsx`
-  - [ ] 입찰가 입력 필드 (CNY)
-  - [ ] 수량 입력 필드
-  - [ ] 입찰 타입 선택 (Ship-to-verify/Consignment/Pre-sale)
-  - [ ] 국가 코드 선택
-  - [ ] 통화 선택
-  - [ ] 폼 유효성 검사 (react-hook-form + Zod)
-- [ ] 입찰 제출 Server Action
-  - [ ] `actions/poizon/submit-bidding.ts`
-  - [ ] Manual Listing API 호출
-  - [ ] 응답 처리 (sellerBiddingNo 반환)
-  - [ ] 에러 핸들링
-- [ ] 입찰 성공/실패 알림 UI
-  - [ ] Toast 알림 (shadcn/ui toast 사용)
-
-#### 3.2 입찰 내역 조회
-- [ ] 입찰 내역 조회 Server Action
-  - [ ] `actions/poizon/get-bidding-list.ts`
-  - [ ] Query Listing List API 호출
-  - [ ] 상태별 필터링 (진행 중/성공/취소)
-  - [ ] 페이지네이션
-- [ ] 입찰 내역 테이블 컴포넌트
-  - [ ] `components/bidding-list.tsx`
-  - [ ] 입찰 번호, 상태, 품번, 입찰가 표시
-  - [ ] 상태별 배지 (색상 코딩)
-  - [ ] 상세보기 버튼
-  - [ ] 취소 버튼
-
-#### 3.3 입찰 상태 추적
-- [ ] 입찰 상태 조회 Server Action
-  - [ ] `actions/poizon/get-bidding-status.ts`
-  - [ ] sellerBiddingNo로 상태 조회
-- [ ] 입찰 상태 업데이트 로직
-  - [ ] 폴링 방식 (주기적 조회)
-  - [ ] 또는 수동 새로고침
-- [ ] 입찰 상태 표시 컴포넌트
-  - [ ] 상태별 아이콘 및 텍스트
-
-#### 3.4 입찰 취소 기능
-- [ ] 입찰 취소 Server Action
-  - [ ] `actions/poizon/cancel-bidding.ts`
-  - [ ] Cancel Listing API 호출
-- [ ] 입찰 취소 확인 다이얼로그
-  - [ ] `components/cancel-bidding-dialog.tsx`
-- [ ] 취소 후 목록 갱신
-
-#### 3.5 입찰 데이터 저장 (선택사항)
-- [ ] Supabase 입찰 내역 테이블 생성
-  - [ ] `supabase/migrations/create_bidding_history.sql`
-  - [ ] sellerBiddingNo, globalSkuId, price, quantity 등
-- [ ] 입찰 내역 저장 Server Action
-  - [ ] `actions/bidding/save-bidding.ts`
-- [ ] 로컬 입찰 내역 조회 기능
+#### 3.3 Poizon 입찰 기능 개발
+- [ ] 입찰 제출 기능
+  - [ ] 입찰 폼 컴포넌트
+    - [ ] `components/bidding-form.tsx`
+    - [ ] 입찰가 입력 필드 (CNY)
+    - [ ] 수량 입력 필드
+    - [ ] 입찰 타입 선택 (Ship-to-verify/Consignment/Pre-sale)
+    - [ ] 국가 코드 선택
+    - [ ] 통화 선택
+    - [ ] 폼 유효성 검사 (react-hook-form + Zod)
+  - [ ] 입찰 제출 Server Action
+    - [ ] `actions/poizon/submit-bidding.ts`
+    - [ ] Manual Listing API 호출
+    - [ ] 응답 처리 (sellerBiddingNo 반환)
+    - [ ] 에러 핸들링
+  - [ ] 입찰 성공/실패 알림 UI
+    - [ ] Toast 알림 (shadcn/ui toast 사용)
+- [ ] 입찰 내역 조회
+  - [ ] 입찰 내역 조회 Server Action
+    - [ ] `actions/poizon/get-bidding-list.ts`
+    - [ ] Query Listing List API 호출
+    - [ ] 상태별 필터링 (진행 중/성공/취소)
+    - [ ] 페이지네이션
+  - [ ] 입찰 내역 테이블 컴포넌트
+    - [ ] `components/bidding-list.tsx`
+    - [ ] 입찰 번호, 상태, 품번, 입찰가 표시
+    - [ ] 상태별 배지 (색상 코딩)
+    - [ ] 상세보기 버튼
+    - [ ] 취소 버튼
+- [ ] 입찰 상태 추적
+  - [ ] 입찰 상태 조회 Server Action
+    - [ ] `actions/poizon/get-bidding-status.ts`
+    - [ ] sellerBiddingNo로 상태 조회
+  - [ ] 입찰 상태 업데이트 로직
+    - [ ] 폴링 방식 (주기적 조회)
+    - [ ] 또는 수동 새로고침
+  - [ ] 입찰 상태 표시 컴포넌트
+    - [ ] 상태별 아이콘 및 텍스트
+- [ ] 입찰 취소 기능
+  - [ ] 입찰 취소 Server Action
+    - [ ] `actions/poizon/cancel-bidding.ts`
+    - [ ] Cancel Listing API 호출
+  - [ ] 입찰 취소 확인 다이얼로그
+    - [ ] `components/cancel-bidding-dialog.tsx`
+  - [ ] 취소 후 목록 갱신
+- [ ] 입찰 데이터 저장 (선택사항)
+  - [ ] Supabase 입찰 내역 테이블 생성
+    - [ ] `supabase/migrations/create_bidding_history.sql`
+    - [ ] sellerBiddingNo, globalSkuId, price, quantity 등
+  - [ ] 입찰 내역 저장 Server Action
+    - [ ] `actions/bidding/save-bidding.ts`
+  - [ ] 로컬 입찰 내역 조회 기능
 
 ---
 
@@ -254,8 +312,9 @@
 
 #### 4.3 성능 최적화
 - [ ] 캐싱 최적화
-  - [ ] 검색 결과 캐싱
-  - [ ] 환율 캐싱
+  - [ ] 검색 결과 캐싱 (5분)
+    - [ ] Next.js 캐싱 또는 메모리 캐시
+  - [ ] 환율 캐싱 (5분) - Week 2에서 구현 예정
   - [ ] 상품 상세 정보 캐싱
 - [ ] 이미지 최적화
   - [ ] Next.js Image 컴포넌트 사용
